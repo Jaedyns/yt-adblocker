@@ -5,11 +5,21 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../src/inject.js", import.meta.url), "utf8");
 
+class FakeResponse {
+  constructor(body) {
+    this.body = body;
+  }
+  async json() {
+    return JSON.parse(this.body);
+  }
+}
+
 function load(stripSetting = "on") {
   const messages = [];
   const context = {
     document: { documentElement: { dataset: { ytabStrip: stripSetting } } },
     postMessage: (msg) => messages.push(msg),
+    Response: FakeResponse,
   };
   context.window = context;
   vm.createContext(context);
@@ -67,4 +77,17 @@ test("leaves non-object JSON alone", () => {
   assert.equal(parse("42"), 42);
   assert.equal(parse('"hi"'), "hi");
   assert.equal(parse("null"), null);
+});
+
+test("Response.json strips ad fields from fetched player data", async () => {
+  const { context } = load();
+  const out = await new context.Response(JSON.stringify(playerResponse)).json();
+  assert.equal(out.adPlacements, undefined);
+  assert.equal(out.videoDetails.videoId, "abc");
+});
+
+test("posts no message when there is nothing to strip", () => {
+  const { parse, messages } = load();
+  parse(JSON.stringify({ videoDetails: { videoId: "abc" } }));
+  assert.equal(messages.length, 0);
 });
