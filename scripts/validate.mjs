@@ -56,6 +56,18 @@ if (rules) {
   }
 }
 
+const css = existsSync("src/cosmetic.css") ? readFileSync("src/cosmetic.css", "utf8") : "";
+const block = css.match(/:is\(([\s\S]*?)\n\)/);
+if (block) {
+  const seen = new Set();
+  for (const sel of block[1].split(/,\s*\n/).map((s) => s.trim()).filter(Boolean)) {
+    if (seen.has(sel)) errors.push(`src/cosmetic.css repeats the selector ${sel}`);
+    seen.add(sel);
+  }
+} else {
+  errors.push("src/cosmetic.css: could not find the :is( ... ) selector list");
+}
+
 if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join("\n"));
   process.exit(1);

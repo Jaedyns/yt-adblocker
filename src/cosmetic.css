@@ -6,6 +6,8 @@ html:not([data-ytab-cosmetic="off"]) :is(
   ytd-display-ad-renderer,
   ytd-promoted-sparkles-web-renderer,
   ytd-promoted-video-renderer,
+  ytd-search-pyv-renderer,
+  ytd-video-masthead-ad-v3-renderer,
   ytd-banner-promo-renderer,
   ytd-statement-banner-renderer,
   ytd-companion-slot-renderer,
@@ -19,6 +21,7 @@ html:not([data-ytab-cosmetic="off"]) :is(
   .ytp-ad-message-container,
   ad-slot-renderer,
   ytm-promoted-sparkles-web-renderer,
+  ytm-promoted-video-renderer,
   ytm-companion-ad-renderer
 ) {
   display: none !important;
