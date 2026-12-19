@@ -50,6 +50,10 @@ if (rules) {
     for (const type of rule.condition?.resourceTypes ?? []) {
       if (!RESOURCE_TYPES.has(type)) errors.push(`rule ${rule.id} has unknown resource type "${type}"`);
     }
+    // Blocking main_frame would stop whole pages from loading, not just ads.
+    if (rule.action?.type === "block" && rule.condition?.resourceTypes?.includes("main_frame")) {
+      errors.push(`rule ${rule.id} blocks main_frame, which would block whole pages`);
+    }
     const filter = rule.condition?.urlFilter ?? rule.condition?.regexFilter;
     if (filters.has(filter)) errors.push(`rule ${rule.id} repeats the filter ${filter}`);
     filters.add(filter);
