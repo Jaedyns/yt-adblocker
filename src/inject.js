@@ -9,7 +9,12 @@
     let removed = 0;
     // Some page loads send an array of parts, one of which holds playerResponse.
     const parts = Array.isArray(data) ? data : [data];
-    const targets = parts.flatMap((part) => [part, part?.playerResponse]);
+    const targets = parts.flatMap((part) => [
+      part,
+      part?.playerResponse,
+      // resolve_url responses carry a prefetched player response for the next video.
+      part?.endpoint?.watchEndpoint?.unserializedPrefetchData?.playerResponse,
+    ]);
     for (const target of targets) {
       if (!target || typeof target !== "object") continue;
       for (const key of AD_KEYS) {

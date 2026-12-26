@@ -59,6 +59,18 @@ test("strips ads from array responses", () => {
   assert.equal(out[0].page, "watch");
 });
 
+test("strips ads from prefetched player data", () => {
+  const { parse } = load();
+  const endpoint = { watchEndpoint: { videoId: "abc", unserializedPrefetchData: { playerResponse } } };
+  const { watchEndpoint } = parse(JSON.stringify({ endpoint })).endpoint;
+  const prefetched = watchEndpoint.unserializedPrefetchData.playerResponse;
+  assert.equal(prefetched.adPlacements, undefined);
+  assert.equal(prefetched.playerAds, undefined);
+  assert.equal(prefetched.adSlots, undefined);
+  assert.equal(prefetched.videoDetails.videoId, "abc");
+  assert.equal(watchEndpoint.videoId, "abc");
+});
+
 test("ytInitialPlayerResponse is stripped when YouTube assigns it", () => {
   const { context } = load();
   context.ytInitialPlayerResponse = structuredClone(playerResponse);
